@@ -2,6 +2,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Changelog
 
+- **05/12/2026 (Day 2 — Auth email/password):** `/login` + `/signup` (Client Components, `signInWithPassword` / `signUp`, lỗi Supabase hiện nguyên văn tiếng Anh), `/auth/callback` Route Handler (đổi `code` lấy session), `/notes` bảo vệ (Server Component gọi `getUser()`, chưa login → `redirect('/login')`, đã login → hiện email + nút Sign out). 2 tài khoản test dùng cả tuần: `huy.demo.a@gmail.com`, `huy.demo.b@gmail.com` (mật khẩu chỉ lưu trong `.test-accounts.json` local, đã gitignore, không commit). Confirm email đang TẮT trong Supabase Dashboard (chỉ để học — **bật lại trước khi demo cho khách**).
 - **05/12/2026 (Day 2):** Migrated `middleware.ts` → `proxy.ts` (Next.js 16.5 deprecates the `middleware` file convention; logic unchanged, only the file name and the exported function `middleware` → `proxy`, same `config.matcher`). `npm run build` passes with no middleware deprecation warning; the route table lists it as `ƒ Proxy (Middleware)`.
 
 ## Getting Started

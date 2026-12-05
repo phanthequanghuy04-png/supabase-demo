@@ -24,6 +24,17 @@ export default function Home() {
             NEXT_PUBLIC_SUPABASE_ANON_KEY trong .env.local.
           </p>
         )}
+        <nav className="flex gap-4 text-base">
+          <a href="/login" className="underline">
+            Log in
+          </a>
+          <a href="/signup" className="underline">
+            Sign up
+          </a>
+          <a href="/notes" className="underline">
+            Notes (protected)
+          </a>
+        </nav>
       </main>
     </div>
   );
