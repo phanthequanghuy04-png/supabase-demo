@@ -2,11 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Refresh session mỗi request — chống auth loop (login xong refresh là văng).
-// LƯU Ý Next.js 16: middleware.ts đã deprecated, Next.js đổi tên thành proxy.ts.
-// File này vẫn chạy được trên Next 16.5 (chỉ cảnh báo deprecation), giữ theo
-// kế hoạch Day 1; cân nhắc migrate sang proxy.ts ở Day 2+ (đổi tên file +
-// export function middleware -> proxy).
-export async function middleware(request: NextRequest) {
+// Next.js 16.5: middleware.ts đã deprecated, đổi tên thành proxy.ts
+// (migrated 05/12/2026, Day 2). Logic giữ nguyên, chỉ đổi tên file +
+// export function middleware -> proxy.
+export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
