@@ -2,6 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  btnDanger,
+  btnPrimary,
+  btnSecondary,
+  btnSmall,
+  cardClass,
+  errorClass,
+  inputClass,
+  labelClass,
+} from "../components/ui";
 
 type Note = {
   id: string;
@@ -188,79 +198,108 @@ export default function NotesCrud({
     await loadAttachments(noteId);
   }
 
-  const inputClass =
-    "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50";
-  const buttonClass =
-    "rounded-md border border-zinc-300 bg-white px-4 py-2 text-base font-medium text-black hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:hover:bg-zinc-800";
-
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={handleAdd} className="flex flex-col gap-3">
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Note title"
-          className={inputClass}
-        />
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Content (optional)"
-          rows={3}
-          className={inputClass}
-        />
+      <form
+        onSubmit={handleAdd}
+        className={`${cardClass} flex flex-col gap-4 p-5 sm:p-6`}
+      >
+        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          New note
+        </h2>
+        <label className={labelClass} htmlFor="note-title">
+          Title
+          <input
+            id="note-title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Note title"
+            className={inputClass}
+          />
+        </label>
+        <label className={labelClass} htmlFor="note-content">
+          Content
+          <textarea
+            id="note-content"
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Content (optional)"
+            rows={3}
+            className={inputClass}
+          />
+        </label>
         <div>
-          <button type="submit" className={buttonClass}>
+          <button type="submit" className={btnPrimary}>
             Add note
           </button>
         </div>
         {formError && (
-          <p className="text-sm text-red-600 dark:text-red-400">{formError}</p>
+          <p role="alert" className={errorClass}>
+            {formError}
+          </p>
         )}
       </form>
 
       {rowError && (
-        <p className="text-sm text-red-600 dark:text-red-400">{rowError}</p>
+        <p role="alert" className={errorClass}>
+          {rowError}
+        </p>
       )}
 
       {notes.length === 0 ? (
-        <p className="text-sm text-zinc-500 dark:text-zinc-500">
-          No notes yet — add your first one above.
-        </p>
+        <div className="flex flex-col items-center gap-1 rounded-2xl border border-dashed border-zinc-300 px-6 py-12 text-center dark:border-zinc-700">
+          <p className="text-base font-medium text-zinc-900 dark:text-zinc-50">
+            No notes yet
+          </p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            Add your first note above — it&apos;s private to your account.
+          </p>
+        </div>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-4">
           {notes.map((note) => (
-            <li
-              key={note.id}
-              className="rounded-md border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900"
-            >
+            <li key={note.id} className={`${cardClass} p-5 sm:p-6`}>
               {editingId === note.id ? (
-                <div className="flex flex-col gap-3">
-                  <input
-                    type="text"
-                    value={editTitle}
-                    onChange={(e) => setEditTitle(e.target.value)}
-                    className={inputClass}
-                  />
-                  <textarea
-                    value={editContent}
-                    onChange={(e) => setEditContent(e.target.value)}
-                    rows={3}
-                    className={inputClass}
-                  />
-                  <div className="flex gap-2">
+                <div className="flex flex-col gap-4">
+                  <label
+                    className={labelClass}
+                    htmlFor={`edit-title-${note.id}`}
+                  >
+                    Title
+                    <input
+                      id={`edit-title-${note.id}`}
+                      type="text"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      className={inputClass}
+                    />
+                  </label>
+                  <label
+                    className={labelClass}
+                    htmlFor={`edit-content-${note.id}`}
+                  >
+                    Content
+                    <textarea
+                      id={`edit-content-${note.id}`}
+                      value={editContent}
+                      onChange={(e) => setEditContent(e.target.value)}
+                      rows={3}
+                      className={inputClass}
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => handleSaveEdit(note.id)}
-                      className={buttonClass}
+                      className={btnPrimary}
                     >
                       Save
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className={buttonClass}
+                      className={btnSecondary}
                     >
                       Cancel
                     </button>
@@ -268,22 +307,22 @@ export default function NotesCrud({
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
-                  <p className="text-base font-medium text-black dark:text-zinc-50">
+                  <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
                     {note.title}
-                  </p>
+                  </h3>
                   {note.content && (
-                    <p className="text-sm whitespace-pre-wrap text-zinc-600 dark:text-zinc-400">
+                    <p className="text-base whitespace-pre-wrap leading-relaxed text-zinc-600 dark:text-zinc-400">
                       {note.content}
                     </p>
                   )}
-                  <p className="text-xs text-zinc-500 dark:text-zinc-500">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     {new Date(note.created_at).toLocaleString()}
                   </p>
-                  <div className="flex gap-2">
+                  <div className="mt-1 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => startEdit(note)}
-                      className={buttonClass}
+                      className={btnSmall}
                     >
                       Edit
                     </button>
@@ -292,14 +331,14 @@ export default function NotesCrud({
                         <button
                           type="button"
                           onClick={() => handleDelete(note.id)}
-                          className="rounded-md border border-red-600 bg-red-600 px-4 py-2 text-base font-medium text-white hover:bg-red-700"
+                          className={btnDanger}
                         >
                           Confirm delete
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className={buttonClass}
+                          className={btnSmall}
                         >
                           Cancel
                         </button>
@@ -308,29 +347,29 @@ export default function NotesCrud({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(note.id)}
-                        className={buttonClass}
+                        className={btnSmall}
                       >
                         Delete
                       </button>
                     )}
                   </div>
 
-                  <div className="mt-2 flex flex-col gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-                    <p className="text-sm font-medium text-black dark:text-zinc-50">
+                  <div className="mt-3 flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                       Attachments
                     </p>
                     {(attachments[note.id] ?? []).length === 0 ? (
-                      <p className="text-xs text-zinc-500 dark:text-zinc-500">
+                      <p className="text-sm text-zinc-500 dark:text-zinc-400">
                         No files attached yet.
                       </p>
                     ) : (
-                      <ul className="flex flex-col gap-1">
+                      <ul className="flex flex-col gap-2">
                         {(attachments[note.id] ?? []).map((file) => (
                           <li
                             key={file.name}
-                            className="flex items-center gap-2 text-sm"
+                            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
                           >
-                            <span className="text-zinc-700 dark:text-zinc-300">
+                            <span className="min-w-0 flex-1 break-all text-zinc-700 dark:text-zinc-300">
                               {file.name}
                               {file.size !== null &&
                                 ` (${(file.size / 1024).toFixed(1)} KB)`}
@@ -340,7 +379,7 @@ export default function NotesCrud({
                               onClick={() =>
                                 void handleDownload(note.id, file.name)
                               }
-                              className="underline"
+                              className="cursor-pointer rounded px-1 py-2 font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
                             >
                               Download
                             </button>
@@ -350,7 +389,7 @@ export default function NotesCrud({
                                 void handleDeleteFile(note.id, file.name)
                               }
                               disabled={attachBusy === note.id}
-                              className="underline"
+                              className="cursor-pointer rounded px-1 py-2 font-medium text-zinc-600 underline-offset-2 hover:underline disabled:opacity-50 dark:text-zinc-400"
                             >
                               Delete
                             </button>
@@ -359,7 +398,7 @@ export default function NotesCrud({
                       </ul>
                     )}
                     <label className="flex items-center gap-2 text-sm">
-                      <span className={buttonClass}>
+                      <span className={btnSmall}>
                         {attachBusy === note.id ? "Uploading…" : "Attach file"}
                       </span>
                       <input
@@ -374,7 +413,7 @@ export default function NotesCrud({
                       />
                     </label>
                     {attachError[note.id] && (
-                      <p className="text-sm text-red-600 dark:text-red-400">
+                      <p role="alert" className={errorClass}>
                         {attachError[note.id]}
                       </p>
                     )}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { btnPrimary, errorClass, inputClass, labelClass } from "../components/ui";
 
 // Form đăng nhập — Client Component.
 // Lỗi hiển thị NGUYÊN VĂN tiếng Anh của Supabase (không giấu lỗi khi học).
@@ -36,45 +37,43 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <label className={labelClass} htmlFor="login-email">
         Email
         <input
+          id="login-email"
           type="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
           autoComplete="email"
-          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-black outline-none focus:border-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-50"
+          className={inputClass}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <label className={labelClass} htmlFor="login-password">
         Password
         <input
+          id="login-password"
           type="password"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
           autoComplete="current-password"
-          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-black outline-none focus:border-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-50"
+          className={inputClass}
         />
       </label>
       {callbackError && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className={errorClass}>
           Auth callback failed: {callbackError}
         </p>
       )}
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className={errorClass}>
           {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={loading}
-        className="rounded-md bg-black px-4 py-2 text-base font-medium text-white disabled:opacity-50 dark:bg-zinc-50 dark:text-black"
-      >
+      <button type="submit" disabled={loading} className={`${btnPrimary} w-full`}>
         {loading ? "Logging in…" : "Log in"}
       </button>
     </form>

@@ -2,6 +2,16 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  btnDanger,
+  btnPrimary,
+  btnSecondary,
+  btnSmall,
+  cardClass,
+  errorClass,
+  inputClass,
+  labelClass,
+} from "../components/ui";
 
 type Task = {
   id: string;
@@ -93,124 +103,144 @@ export default function TasksCrud({ initialTasks }: { initialTasks: Task[] }) {
     setConfirmDeleteId(null);
   }
 
-  const inputClass =
-    "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50";
-  const buttonClass =
-    "rounded-md border border-zinc-300 bg-white px-4 py-2 text-base font-medium text-black hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:hover:bg-zinc-800";
-
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={handleAdd} className="flex flex-col gap-3">
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="New task"
-          className={inputClass}
-        />
+      <form
+        onSubmit={handleAdd}
+        className={`${cardClass} flex flex-col gap-4 p-5 sm:p-6`}
+      >
+        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          New task
+        </h2>
+        <label className={labelClass} htmlFor="task-title">
+          Task
+          <input
+            id="task-title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="New task"
+            className={inputClass}
+          />
+        </label>
         <div>
-          <button type="submit" className={buttonClass}>
+          <button type="submit" className={btnPrimary}>
             Add task
           </button>
         </div>
         {formError && (
-          <p className="text-sm text-red-600 dark:text-red-400">{formError}</p>
+          <p role="alert" className={errorClass}>
+            {formError}
+          </p>
         )}
       </form>
 
       {rowError && (
-        <p className="text-sm text-red-600 dark:text-red-400">{rowError}</p>
+        <p role="alert" className={errorClass}>
+          {rowError}
+        </p>
       )}
 
       {tasks.length === 0 ? (
-        <p className="text-sm text-zinc-500 dark:text-zinc-500">
-          No tasks yet — add your first one above.
-        </p>
+        <div className="flex flex-col items-center gap-1 rounded-2xl border border-dashed border-zinc-300 px-6 py-12 text-center dark:border-zinc-700">
+          <p className="text-base font-medium text-zinc-900 dark:text-zinc-50">
+            No tasks yet
+          </p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            Add your first task above — it&apos;s private to your account.
+          </p>
+        </div>
       ) : (
         <ul className="flex flex-col gap-3">
           {tasks.map((task) => (
-            <li
-              key={task.id}
-              className="rounded-md border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900"
-            >
+            <li key={task.id} className={`${cardClass} p-4 sm:p-5`}>
               {editingId === task.id ? (
-                <div className="flex flex-col gap-3">
-                  <input
-                    type="text"
-                    value={editTitle}
-                    onChange={(e) => setEditTitle(e.target.value)}
-                    className={inputClass}
-                  />
-                  <div className="flex gap-2">
+                <div className="flex flex-col gap-4">
+                  <label
+                    className={labelClass}
+                    htmlFor={`edit-task-${task.id}`}
+                  >
+                    Task
+                    <input
+                      id={`edit-task-${task.id}`}
+                      type="text"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      className={inputClass}
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => handleSaveEdit(task.id)}
-                      className={buttonClass}
+                      className={btnPrimary}
                     >
                       Save
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className={buttonClass}
+                      className={btnSecondary}
                     >
                       Cancel
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <input
                     type="checkbox"
                     checked={task.done}
                     onChange={() => handleToggleDone(task)}
                     aria-label={`Mark "${task.title}" as ${task.done ? "not done" : "done"}`}
-                    className="h-5 w-5 shrink-0 accent-zinc-800"
+                    className="h-6 w-6 shrink-0 cursor-pointer accent-emerald-700"
                   />
                   <p
-                    className={`flex-1 text-base text-black dark:text-zinc-50 ${
+                    className={`min-w-0 flex-1 text-base break-words text-zinc-900 dark:text-zinc-50 ${
                       task.done ? "line-through opacity-60" : ""
                     }`}
                   >
                     {task.title}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingId(task.id);
-                      setEditTitle(task.title);
-                      setRowError("");
-                    }}
-                    className={buttonClass}
-                  >
-                    Edit
-                  </button>
-                  {confirmDeleteId === task.id ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(task.id)}
-                        className="rounded-md border border-red-600 bg-red-600 px-4 py-2 text-base font-medium text-white hover:bg-red-700"
-                      >
-                        Confirm delete
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(null)}
-                        className={buttonClass}
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
+                  <span className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => setConfirmDeleteId(task.id)}
-                      className={buttonClass}
+                      onClick={() => {
+                        setEditingId(task.id);
+                        setEditTitle(task.title);
+                        setRowError("");
+                      }}
+                      className={btnSmall}
                     >
-                      Delete
+                      Edit
                     </button>
-                  )}
+                    {confirmDeleteId === task.id ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(task.id)}
+                          className={btnDanger}
+                        >
+                          Confirm delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className={btnSmall}
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(task.id)}
+                        className={btnSmall}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </span>
                 </div>
               )}
             </li>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { btnPrimary, errorClass, inputClass, labelClass } from "../components/ui";
 
 // Form đăng ký — Client Component.
 // Lỗi hiển thị NGUYÊN VĂN tiếng Anh của Supabase (không giấu lỗi khi học).
@@ -47,46 +48,52 @@ export default function SignupForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <label className={labelClass} htmlFor="signup-email">
         Email
         <input
+          id="signup-email"
           type="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
           autoComplete="email"
-          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-black outline-none focus:border-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-50"
+          className={inputClass}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm text-zinc-600 dark:text-zinc-400">
-        Password
-        <input
-          type="password"
-          required
-          minLength={6}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="At least 6 characters"
-          autoComplete="new-password"
-          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-black outline-none focus:border-black dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-50"
-        />
-      </label>
+      <div className="flex flex-col gap-1.5">
+        <label className={labelClass} htmlFor="signup-password">
+          Password
+          <input
+            id="signup-password"
+            type="password"
+            required
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="At least 6 characters"
+            autoComplete="new-password"
+            className={inputClass}
+          />
+        </label>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          At least 6 characters.
+        </p>
+      </div>
       {message && (
-        <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-950 dark:text-green-300">
+        <p
+          role="status"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
+        >
           {message}
         </p>
       )}
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className={errorClass}>
           {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={loading}
-        className="rounded-md bg-black px-4 py-2 text-base font-medium text-white disabled:opacity-50 dark:bg-zinc-50 dark:text-black"
-      >
+      <button type="submit" disabled={loading} className={`${btnPrimary} w-full`}>
         {loading ? "Creating account…" : "Sign up"}
       </button>
     </form>

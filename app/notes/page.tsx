@@ -37,29 +37,23 @@ export default async function NotesPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex w-full max-w-2xl flex-col gap-6 px-8 py-16">
-        <h1 className="text-3xl font-semibold text-black dark:text-zinc-50">
-          Notes
-        </h1>
-        <p className="text-lg text-zinc-600 dark:text-zinc-400">
-          Logged in as{" "}
-          <strong className="text-black dark:text-zinc-50">
-            {user.email}
-          </strong>
-        </p>
-        <nav className="flex gap-4 text-base">
-          <a href="/tasks" className="underline">
-            Tasks
-          </a>
-          <a href="/" className="underline">
-            Home
-          </a>
-        </nav>
-        <NotesCrud initialNotes={notes ?? []} userId={user.id} />
-        <div>
+    <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              Notes
+            </h1>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+              Logged in as{" "}
+              <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                {user.email}
+              </span>
+            </p>
+          </div>
           <SignOutButton />
         </div>
+        <NotesCrud initialNotes={notes ?? []} userId={user.id} />
       </main>
     </div>
   );
