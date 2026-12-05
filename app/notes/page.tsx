@@ -56,7 +56,7 @@ export default async function NotesPage() {
             Home
           </a>
         </nav>
-        <NotesCrud initialNotes={notes ?? []} />
+        <NotesCrud initialNotes={notes ?? []} userId={user.id} />
         <div>
           <SignOutButton />
         </div>
