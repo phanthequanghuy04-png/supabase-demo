@@ -34,6 +34,9 @@ export default function Home() {
           <a href="/notes" className="underline">
             Notes (protected)
           </a>
+          <a href="/tasks" className="underline">
+            Tasks (protected)
+          </a>
         </nav>
       </main>
     </div>

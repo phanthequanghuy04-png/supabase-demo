@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import SignOutButton from "./sign-out-button";
+import NotesCrud from "./notes-crud";
 
 // Trang này đọc session cookie mỗi request (getUser) nên KHÔNG thể
 // prerender tĩnh — cho phép block khi navigate (Next 16 + Cache
@@ -8,8 +9,14 @@ import SignOutButton from "./sign-out-button";
 export const instant = false;
 
 // Trang bảo vệ — Server Component.
-// Chưa login → redirect('/login'). Đã login → hiện email + nút Sign out.
+// Chưa login → redirect('/login'). Đã login → hiện email + CRUD notes.
 // getUser() validate JWT với Supabase mỗi request (không tin cookie mù).
+//
+// Quyền thật do RLS quyết định: select() dưới đây chỉ trả về notes của
+// chính user đang login (policy "Users read own notes" so
+// (select auth.uid()) = user_id). KHÔNG cần kiểm tra user_id ở client —
+// đoạn if lọc theo user_id ở UI chỉ là trang trí, kẻ xấu gọi thẳng API
+// bằng anon key sẽ bypass hết. RLS ở database mới là bảo vệ thật.
 export default async function NotesPage() {
   const supabase = await createClient();
   const {
@@ -18,6 +25,15 @@ export default async function NotesPage() {
 
   if (!user) {
     redirect("/login");
+  }
+
+  const { data: notes, error } = await supabase
+    .from("notes")
+    .select("id, title, content, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error(`Không tải được notes: ${error.message}`);
   }
 
   return (
@@ -32,11 +48,15 @@ export default async function NotesPage() {
             {user.email}
           </strong>
         </p>
-        <p className="text-sm text-zinc-500 dark:text-zinc-500">
-          Trang này chỉ hiện khi đã đăng nhập (Server Component gọi
-          getUser() — chưa login sẽ bị redirect về /login). CRUD notes sẽ
-          làm ở Ngày 3–4 sau khi tạo bảng + RLS.
-        </p>
+        <nav className="flex gap-4 text-base">
+          <a href="/tasks" className="underline">
+            Tasks
+          </a>
+          <a href="/" className="underline">
+            Home
+          </a>
+        </nav>
+        <NotesCrud initialNotes={notes ?? []} />
         <div>
           <SignOutButton />
         </div>

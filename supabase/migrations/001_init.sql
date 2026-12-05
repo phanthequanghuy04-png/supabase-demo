@@ -33,3 +33,17 @@ create policy "Users insert own tasks"  on public.tasks for insert to authentica
 create policy "Users update own tasks"  on public.tasks for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "Users delete own tasks"  on public.tasks for delete to authenticated using ((select auth.uid()) = user_id);
 create index tasks_user_id_idx on public.tasks (user_id); -- như notes: cột dùng trong policy PHẢI có index
+
+-- BỔ SUNG Ngày 4 (05/12/2026) — GRANT bị thiếu trong lần chạy đầu.
+-- Vấn đề: bảng tạo bằng SQL Editor KHÔNG tự có quyền cho role anon /
+-- authenticated (khác với bảng tạo qua Dashboard, Supabase tự grant).
+-- Kết quả: mọi query đều lỗi "permission denied for table notes/tasks"
+-- (lỗi 42501 ở tầng quyền bảng, KHÔNG phải RLS lọc — RLS đúng thì
+-- SELECT trả 0 dòng, INSERT lỗi "violates row-level security").
+-- Cách sửa: chạy 4 dòng dưới 1 lần trong SQL Editor (GRANT chạy lại
+-- nhiều lần vẫn an toàn — idempotent). Kiểm tra sau khi chạy:
+--   select grantee, privilege_type from information_schema.role_table_grants
+--   where table_schema = 'public' and table_name in ('notes','tasks');
+-- → mỗi bảng phải có đủ SELECT/INSERT/UPDATE/DELETE cho anon + authenticated.
+grant select, insert, update, delete on table public.notes to anon, authenticated;
+grant select, insert, update, delete on table public.tasks to anon, authenticated;
