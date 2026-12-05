@@ -30,7 +30,25 @@ export async function proxy(request: NextRequest) {
   );
 
   // Refresh session nếu hết hạn — bắt buộc để Server Component đọc được user.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Route guard: /notes và /tasks yêu cầu đăng nhập.
+  // Redirect ở đây (proxy chạy TRƯỚC khi page render) nên trình duyệt
+  // nhận HTTP 307 thật. Redirect ở page-level (redirect() trong
+  // Server Component) bị prerender bắt lại thành digest NEXT_REDIRECT
+  // trong flight data → HTTP trả 200 (đã gặp trên production, Day 5).
+  // Page-level redirect vẫn giữ nguyên làm lớp bảo vệ thứ hai.
+  const pathname = request.nextUrl.pathname;
+  const isProtected =
+    pathname === "/notes" ||
+    pathname.startsWith("/notes/") ||
+    pathname === "/tasks" ||
+    pathname.startsWith("/tasks/");
+  if (!user && isProtected) {
+    return NextResponse.redirect(new URL("/login", request.url), 307);
+  }
 
   return supabaseResponse;
 }
